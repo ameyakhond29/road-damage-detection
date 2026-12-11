@@ -56,8 +56,9 @@ YOLOV8N_VAL = {
 # Candidate checkpoint locations (official data only). None of these are committed; the
 # inference tab stays disabled until one exists locally.
 CHECKPOINT_CANDIDATES = [
-    REPO_ROOT / "results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt",
+    REPO_ROOT / "results/yolo11n_week4_outputs/train/weights/best.pt",
     REPO_ROOT / "results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt",
+    REPO_ROOT / "results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt",
 ]
 
 
@@ -291,7 +292,15 @@ def page_results() -> None:
     st.caption("D20 strongest (mAP@0.5 0.648). D40 weakest and safety-relevant (recall 0.364).")
 
     st.subheader("YOLO11n baseline (Week 4)")
-    st.info("Pending — not yet trained on official data. See `docs/week4_yolo11n_runbook.md`.")
+    st.caption("Kaggle Tesla T4 · 50 epochs / imgsz 640 / batch 32 / patience 20 / seed 0 "
+               "(matched to YOLOv8n). 2.62M params · 9.31 ms T4 latency (107 img/s).")
+    cols = st.columns(4)
+    cols[0].metric("mAP@0.5", "0.524", "+0.008 vs v8n")
+    cols[1].metric("mAP@0.5:0.95", "0.268", "+0.003 vs v8n")
+    cols[2].metric("Precision", "0.601")
+    cols[3].metric("Recall", "0.493")
+    st.caption("YOLO11n is the stronger baseline: matches/beats YOLOv8n on every overall metric "
+               "with ~13% fewer parameters. Per-class breakdown was not saved by the run.")
 
     st.subheader("Week 5 ablations / final test evaluation")
     st.info("Pending — run after YOLO11n. Test evaluation is frozen until Week 6.")
@@ -303,7 +312,7 @@ def page_status() -> None:
         ("Week 1 — pipeline (audit, convert, split, leakage)", "Done"),
         ("Week 2 — protocol, configs, manifest", "Done"),
         ("Week 3 — YOLOv8n baseline (validation only)", "Done"),
-        ("Week 4 — YOLO11n baseline + comparison", "Pending (needs GPU)"),
+        ("Week 4 — YOLO11n baseline + comparison", "Done (val mAP@0.5 0.524)"),
         ("Week 5 — ablations (P2 / attention / 800 / combined)", "Pending (needs GPU)"),
         ("Week 6 — frozen test eval + error analysis", "Pending"),
         ("Week 7 — refresh reports/slides with official numbers", "Partial"),

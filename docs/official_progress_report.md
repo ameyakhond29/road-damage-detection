@@ -1,8 +1,9 @@
 # Official RDD2022 progress report (living source of truth)
 
-**Last updated:** 2026-12-10
-**Status:** Official data pipeline complete + YOLOv8n baseline (Week 3, validation only).
-**Not done:** YOLO11n (Week 4), Week 5 ablations, Week 6 test evaluation — all on official data.
+**Last updated:** 2026-12-11
+**Status:** Official data pipeline complete + YOLOv8n (Week 3) and YOLO11n (Week 4) baselines,
+validation only.
+**Not done:** Week 5 ablations, Week 6 test evaluation — all on official data.
 
 Numbers here are transcribed from the submitted progress report PDF and the Kaggle run that
 produced them. Do not invent metrics. Validation-only values are optimistic (same split used
@@ -79,12 +80,47 @@ patience 20 not 30; single seed (0); same split used for selection and reporting
 
 ---
 
+## 2b. YOLO11n baseline — Week 4 (validation only)
+
+Matched to YOLOv8n: Kaggle Tesla T4, 50 epochs / imgsz 640 / batch 32 / patience 20 / seed 0 /
+workers 2 / AMP. Ultralytics 8.4.233, torch 2.11.0+cu130, Python 3.13.16. All 50 epochs
+completed (no early stop). Training time 19,633.79 s (5.45 h). `dataset_hash a9bad058971ade44`;
+split hashes match `split_summary.json`. `test_used_during_training: false`.
+
+**Validation metrics (best checkpoint by val mAP@0.5; not test):**
+
+| Metric | YOLOv8n (Week 3) | YOLO11n (Week 4) |
+|---|---:|---:|
+| mAP@0.5 | 0.516 | **0.524** |
+| mAP@0.5:0.95 | 0.265 | **0.268** |
+| Precision | 0.592 | 0.601 |
+| Recall | 0.492 | 0.493 |
+| Parameters | ~3.0 M | 2.62 M |
+| Train time | 5.70 h | 5.45 h |
+| Latency (T4) | not logged | 9.31 ms (107.4 img/s) |
+| Peak GPU mem | not logged | 4310.2 MB |
+
+YOLO11n is the stronger baseline: it matches or beats YOLOv8n on every overall metric with ~13%
+fewer parameters, and it logs a T4 latency of 9.31 ms / 107.4 img/s. Per-class YOLO11n metrics
+were **not** saved by this run (`metrics.json` holds overall values only); re-run validation if a
+per-class breakdown is needed. Same split used for selection and reporting → optimistic.
+
+**Kaggle command:**
+```bash
+python scripts/train_yolo11_baseline.py --epochs 50 --imgsz 640 --batch 32 --seed 0 --patience 20 --workers 2 --device 0
+```
+
+Run artifacts: `results/yolo11n_week4_outputs/` (downloaded from Kaggle;
+`results/official_rdd2022/week4/` is the canonical path and is gitignored).
+
+---
+
 ## 3. Pending on official data
 
 | Item | Status | Owner artifact |
 |---|---|---|
 | Archive YOLOv8n `metrics.json` / `results.csv` / `best.pt` from Kaggle into repo | pending | `results/official_rdd2022/week3/` |
-| YOLO11n baseline (Week 4), matched settings | not run | `scripts/train_yolo11_baseline.py` |
+| YOLO11n baseline (Week 4), matched settings | **done (val only)** — mAP@0.5 0.524 | `results/yolo11n_week4_outputs/` |
 | Week 5 ablations (P2, attention, 800, combined), seed 0 | not run | `scripts/train_week5_ablation.py` |
 | Week 6 frozen test eval + error analysis | not run | `docs/final_evaluation_protocol_official.md` |
 | Week 7 refresh with official figures/slides | partial | reports + `presentation/` |

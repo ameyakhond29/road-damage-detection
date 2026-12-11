@@ -1,0 +1,58 @@
+{
+  "model": "yolo11n.pt",
+  "model_family": "YOLO11n",
+  "imgsz": 640,
+  "batch": 32,
+  "epochs": 50,
+  "lr0": 0.01,
+  "optimizer": "auto (Ultralytics)",
+  "patience": 20,
+  "seed": 0,
+  "amp": true,
+  "device": "0",
+  "gpu_name": "Tesla T4",
+  "data": "/kaggle/working/road-damage-detection/data/processed/ultralytics/rdd2022_official.yaml",
+  "dataset": "official_rdd2022",
+  "dataset_source": "https://github.com/sekilab/RoadDamageDetector",
+  "dataset_version": "RDD2022_released_through_CRDDC2022",
+  "dataset_hash": "a9bad058971ade44",
+  "split_hashes": {
+    "train": "00361dce5cc9daec",
+    "val": "948f55c977dd7c52",
+    "test": "102823c5c22f3d4d"
+  },
+  "command": "scripts/train_yolo11_baseline.py --epochs 50 --imgsz 640 --batch 32 --seed 0 --patience 20 --workers 2 --device 0",
+  "software": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "cuda_available": true,
+    "ultralytics": "8.4.233"
+  },
+  "started_at": "2026-12-11T03:07:33.000779+00:00",
+  "smoke": false,
+  "checkpoint_selection": "best validation fitness / mAP50 (never test)",
+  "test_used_during_training": false,
+  "n_parameters": 2624080,
+  "peak_gpu_memory_mb": 4310.2,
+  "latency": {
+    "latency_ms_mean": 9.312,
+    "latency_ms_std": 1.24,
+    "throughput_img_s": 107.387,
+    "n_iters": 50,
+    "warmup": 10
+  },
+  "status": "completed",
+  "metrics": {
+    "metrics/precision(B)": 0.6013265464503829,
+    "metrics/recall(B)": 0.4930531691673048,
+    "metrics/mAP50(B)": 0.5242658414788942,
+    "metrics/mAP50-95(B)": 0.2684022881170171,
+    "fitness": 0.2684022881170171
+  },
+  "training_time_sec": 19633.79,
+  "best_checkpoint": "/kaggle/working/road-damage-detection/results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt",
+  "finished_at": "2026-12-11T08:35:42.820899+00:00",
+  "run_dir": "/kaggle/working/road-damage-detection/results/official_rdd2022/week4/yolo11n_baseline/train",
+  "checkpoint_size_mb": 5.254
+}

@@ -226,7 +226,7 @@ Full summary: `docs/final_results_summary.md` · Week 6 report: `docs/week6_fina
 
 ## Limitations
 
-- On official data, only the YOLOv8n baseline has been trained so far (Week 3, validation-only: mAP@0.5 0.516 — see `docs/official_progress_report.md`); YOLO11n, Week 5 ablations and the frozen test evaluation are pending. The `results/week*` and `tables/final` / `figures/final` metrics are all from the legacy fixture and are not official-data results.  
+- On official data, the YOLOv8n and YOLO11n baselines have been trained (Week 3–4, validation-only: mAP@0.5 0.516 and 0.524 respectively — see `docs/official_progress_report.md`); Week 5 ablations and the frozen test evaluation are pending. The `results/week*` and `tables/final` / `figures/final` metrics are all from the legacy fixture and are not official-data results.  
 - The official split covers six countries in every split (China_MotorBike, Czech, India, Japan, Norway, United_States); it is not a country-held-out protocol.  
 - 448 val/test images with a pHash ≤ 4 neighbour in another split are purged (see `docs/dataset_card.md`).  
 - Efficiency may be measured on MPS/CPU when T4 is unavailable — see efficiency CSV labels.  
