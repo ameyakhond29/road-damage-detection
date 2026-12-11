@@ -11,10 +11,14 @@ Data: official RDD2022 (`configs/rdd2022.yaml`), split `grouped_70_15_15_seed684
 | OFF-DATA-1 | 2026-11-26 | Download, audit, VOC→YOLO conversion, validation | done, validation passed | `results/official_rdd2022/{audit,conversion_manifest.json,validation_report.json}` |
 | OFF-SPLIT-1 | 2026-11-26 | Grouped 70/15/15 split + near-duplicate purge (pHash ≤ 4, 448 images) | done, leakage check passed | `data/splits/`, `results/official_rdd2022/split_leakage_report.json` |
 | OFF-SMOKE-1 | 2026-11-26 | YOLOv8n, 300 train / 100 val images, 2 epochs, imgsz 320, CPU | `completed_smoke` — **pipeline verification only, not performance** | `results/official_rdd2022/smoke_test/` |
-| OFF-W3/W4/W5 | — | Baselines and ablations on official data | **Pending** (needs GPU) | `results/official_rdd2022/week{3,4,5}/` |
+| OFF-W3 | 2026-12-10 | YOLOv8n baseline, Kaggle T4, 50 epochs / imgsz 640 / batch 32 / patience 20 / seed 0 (deviates from protocol 100/16/30) | **done, validation only** — val mAP50 0.516, mAP50-95 0.265, P 0.592, R 0.492 | `results/official_rdd2022/week3/yolov8n_baseline/` (on Kaggle; archive into repo) |
+| OFF-W4 | — | YOLO11n strong baseline, matched settings | **Pending** (needs GPU) | `results/official_rdd2022/week4/yolo11n_baseline/` |
+| OFF-W5 | — | Ablations P2 / attention / 800 / combined, seed 0 | **Pending** (needs GPU) | `results/official_rdd2022/week5/` |
+| OFF-W6 | — | Frozen test evaluation + error analysis | **Pending** (needs OFF-W4/W5) | `results/official_rdd2022/week6/` |
 
-No official-data metric exists yet. Nothing from the legacy section below may be cited as an
-official-data result.
+Only the YOLOv8n validation result (OFF-W3) exists so far, and it is validation-only (same
+split used for checkpoint selection, so values are optimistic). No official-data **test**
+metric exists. Nothing from the legacy section below may be cited as an official-data result.
 
 ## LEGACY — synthetic fixture (Weeks 3–7)
 

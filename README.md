@@ -167,6 +167,26 @@ python scripts/write_week6_tables.py
 ```
 
 Protocol: `configs/final_evaluation.yaml`, `docs/final_evaluation_protocol.md`.
+Official-data port of the frozen protocol: `docs/final_evaluation_protocol_official.md`.
+
+## Demo UI
+
+A Streamlit app to present the project without re-running training. Run from the repo root:
+
+```bash
+pip install -r requirements.txt          # includes streamlit
+streamlit run dashboard/app.py
+```
+
+Pages: **Overview**, **Dataset explorer** (split sizes, class/country charts, validation-image
+browser with ground-truth boxes when `data/processed/` is present), **Inference demo**,
+**Results**, **Pipeline status**. It is driven entirely by committed artifacts
+(`data/splits/`, `data/splits/split_summary.json`) and the authoritative validation metrics in
+`docs/official_progress_report.md`. The inference tab activates only when a YOLO `best.pt` is
+present locally (the official checkpoint is gitignored — copy it from Kaggle into
+`results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt`). The app labels every
+metric validation-only, never browses the test split for tuning, and shows no fixture metric as
+real performance.
 
 ## Reproduction instructions (LEGACY fixture protocol)
 
@@ -206,7 +226,7 @@ Full summary: `docs/final_results_summary.md` · Week 6 report: `docs/week6_fina
 
 ## Limitations
 
-- No official-data model has been trained beyond the pipeline smoke test; all reported week metrics are from the legacy fixture.  
+- On official data, only the YOLOv8n baseline has been trained so far (Week 3, validation-only: mAP@0.5 0.516 — see `docs/official_progress_report.md`); YOLO11n, Week 5 ablations and the frozen test evaluation are pending. The `results/week*` and `tables/final` / `figures/final` metrics are all from the legacy fixture and are not official-data results.  
 - The official split covers six countries in every split (China_MotorBike, Czech, India, Japan, Norway, United_States); it is not a country-held-out protocol.  
 - 448 val/test images with a pHash ≤ 4 neighbour in another split are purged (see `docs/dataset_card.md`).  
 - Efficiency may be measured on MPS/CPU when T4 is unavailable — see efficiency CSV labels.  
