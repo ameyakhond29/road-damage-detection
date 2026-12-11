@@ -36,21 +36,29 @@ Then update `docs/official_progress_report.md`, `docs/experiment_log.md` (OFF-W4
 
 Matched settings: 50 epochs / imgsz 640 / batch 32 / patience 20 / seed 0 / workers 2 / AMP / T4.
 
-| Metric | YOLOv8n (done) | YOLO11n (pending) |
+| Metric | YOLOv8n (done) | YOLO11n (done) |
 |---|---:|---:|
-| Params (M) | pending-from-run | pending |
-| GFLOPs | pending-from-run | pending |
-| mAP@0.5 | 0.516 | pending |
-| mAP@0.5:0.95 | 0.265 | pending |
-| Precision | 0.592 | pending |
-| Recall | 0.492 | pending |
-| D00 mAP@0.5 | 0.514 | pending |
-| D10 mAP@0.5 | 0.486 | pending |
-| D20 mAP@0.5 | 0.648 | pending |
-| D40 mAP@0.5 | 0.416 | pending |
-| D40 recall | 0.364 | pending |
-| Train time (h) | 5.70 | pending |
-| Latency ms / throughput img/s (T4) | pending | pending |
+| Params (M) | ~3.0 | 2.62 |
+| mAP@0.5 | 0.516 | **0.524** |
+| mAP@0.5:0.95 | 0.265 | **0.268** |
+| Precision | 0.592 | 0.601 |
+| Recall | 0.492 | 0.493 |
+| D00 mAP@0.5 | 0.514 | not logged |
+| D10 mAP@0.5 | 0.486 | not logged |
+| D20 mAP@0.5 | 0.648 | not logged |
+| D40 mAP@0.5 | 0.416 | not logged |
+| D40 recall | 0.364 | not logged |
+| Train time (h) | 5.70 | 5.45 |
+| Latency ms (T4) | not logged | 9.31 ± 1.24 |
+| Throughput img/s (T4) | not logged | 107.4 |
+| Peak GPU mem (MB) | not logged | 4310.2 |
 
-Fill the YOLO11n column from `metrics.json` only. Do not report test metrics here; test is
-frozen until Week 6. Keep every value labeled validation-only.
+**Result (validation only).** YOLO11n matches or beats YOLOv8n on every overall metric with ~13%
+fewer parameters: mAP@0.5 0.524 vs 0.516, mAP@0.5:0.95 0.268 vs 0.265, precision 0.601 vs 0.592,
+recall ~tied. It is the stronger baseline. Per-class YOLO11n metrics were not saved by the run
+(`metrics.json` holds overall values only); re-run validation if a per-class breakdown is needed.
+Do not report test metrics here; test is frozen until Week 6. Every value is validation-only.
+
+Run artifacts: `results/yolo11n_week4_outputs/` (`metrics.json`, `run_config.json`,
+`results.csv`, curve PNGs, `train/weights/best.pt`). Run completed 2026-12-11,
+`dataset_hash a9bad058971ade44`, torch 2.11.0+cu130, Ultralytics 8.4.233, Tesla T4.
