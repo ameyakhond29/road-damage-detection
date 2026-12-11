@@ -1,5 +1,13 @@
 # Week 5 Exp 5 — Combined: P2 + attention + 800 px (multi-factor)
 # Batch 8 for 800 px memory (same policy as week5_yolo11n_800).
+#
+# NAMING (resolved 2026-12-10): the runner key / experiment_name is `combined_800`
+# (see scripts/train_week5_ablation.py EXPERIMENT_CONFIGS). The experiment-manifest row for
+# the same experiment is `exp05_yolo11n_p2_attn_s0` with variant `p2_attention`. These refer
+# to the SAME experiment. The combined model adds imgsz 800 on top of P2+attention, which the
+# manifest's 640px `p2_attention` row does not capture; this config is the authoritative one
+# (`variant: p2_attention_800`). Keep `combined_800` as the canonical short name in results
+# dirs and reports; cross-reference `exp05_yolo11n_p2_attn` when citing the manifest.
 experiment_name: combined_800
 experiment_role: week5_ablation
 variant: p2_attention_800
