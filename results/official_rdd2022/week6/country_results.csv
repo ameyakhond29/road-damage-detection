@@ -1,0 +1,9 @@
+split_label,split,country,n_images,n_gt,tp,fp,fn,fn_small,precision_proxy,recall_proxy,f1_proxy,model_id
+Validation,val,China_MotorBike,247,556,494,468,12,5,0.5135,0.8885,0.650856,final_selected
+Validation,val,Czech,408,265,158,392,68,59,0.2873,0.5962,0.38773,final_selected
+Validation,val,India,1133,1019,571,1100,241,141,0.3417,0.5604,0.424535,final_selected
+Validation,val,Japan,212,337,238,442,53,41,0.35,0.7062,0.468043,final_selected
+Test,test,China_MotorBike,198,485,425,412,12,5,0.5078,0.8763,0.642965,final_selected
+Test,test,Czech,376,239,160,346,48,35,0.3162,0.6695,0.42953,final_selected
+Test,test,India,1126,990,586,1071,240,156,0.3537,0.5919,0.442765,final_selected
+Test,test,Japan,300,449,317,542,70,54,0.369,0.706,0.484709,final_selected

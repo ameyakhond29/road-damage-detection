@@ -1,0 +1,114 @@
+{
+  "protocol_id": "off_week6_final_v1",
+  "evaluated_at_utc": "2026-12-13T02:10:00.877853+00:00",
+  "model_id": "final_selected",
+  "display_name": "YOLO11n @ 800 (Week 5 selected)",
+  "role": "final_selected",
+  "checkpoint": "/tmp/road-damage-detection/results/week5_official_outputs/yolo11n_800/seed_0/train/weights/best.pt",
+  "checkpoint_sha16": "070821647de5cb76",
+  "imgsz": 800,
+  "device": "0",
+  "gpu": "Tesla T4",
+  "software": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "cuda_available": true,
+    "ultralytics": "8.4.236"
+  },
+  "dataset_hash": "a9bad058971ade44",
+  "split_hashes": {
+    "train": "00361dce5cc9daec",
+    "val": "948f55c977dd7c52",
+    "test": "102823c5c22f3d4d"
+  },
+  "parameters": 2605612,
+  "gflops": 6.5712,
+  "latency": {
+    "latency_ms_mean": 9.909,
+    "latency_ms_std": 0.123,
+    "throughput_img_s": 100.922,
+    "n_iters": 50,
+    "warmup": 10
+  },
+  "validation": {
+    "split_label": "Validation",
+    "split": "val",
+    "conf_for_map": 0.001,
+    "conf_locked": 0.05,
+    "map50": 0.5342258879507463,
+    "map50_95": 0.27327766828713324,
+    "precision": 0.5954708870274819,
+    "recall": 0.4991534231726439,
+    "f1": 0.543075,
+    "per_class_ap50": {
+      "D00": 0.5455092338786676,
+      "D10": 0.5057841206130347,
+      "D20": 0.6552656569035156,
+      "D40": 0.4303445404077674
+    },
+    "per_class_precision": {
+      "D00": 0.5965336773981792,
+      "D10": 0.5518488729191546,
+      "D20": 0.6590119000195248,
+      "D40": 0.5744890977730692
+    },
+    "per_class_recall": {
+      "D00": 0.5219009447466362,
+      "D10": 0.4834464846983751,
+      "D20": 0.6218809980806143,
+      "D40": 0.36938526516494996
+    },
+    "small_object_ap50": 0.2866528932203191,
+    "error_counts": {
+      "n_images": 2000,
+      "tp": 1461,
+      "fp": 2402,
+      "fn": 374,
+      "localization_poor": 342,
+      "fn_small": 246,
+      "n_detections": 4205,
+      "n_gt": 2177
+    }
+  },
+  "test": {
+    "split_label": "Test",
+    "split": "test",
+    "conf_for_map": 0.001,
+    "conf_locked": 0.05,
+    "map50": 0.5298613107922955,
+    "map50_95": 0.2689984568950047,
+    "precision": 0.5853625219851908,
+    "recall": 0.5026444709198651,
+    "f1": 0.540859,
+    "per_class_ap50": {
+      "D00": 0.532645088813884,
+      "D10": 0.5272118222651563,
+      "D20": 0.6449933410146236,
+      "D40": 0.41459499107551806
+    },
+    "per_class_precision": {
+      "D00": 0.5938322657183434,
+      "D10": 0.5680345264224326,
+      "D20": 0.6307581338595838,
+      "D40": 0.5488251619404033
+    },
+    "per_class_recall": {
+      "D00": 0.5087873462214412,
+      "D10": 0.5055677828805973,
+      "D20": 0.5991820040899796,
+      "D40": 0.39704075048744214
+    },
+    "small_object_ap50": 0.2897705573653857,
+    "error_counts": {
+      "n_images": 2000,
+      "tp": 1488,
+      "fp": 2371,
+      "fn": 370,
+      "localization_poor": 305,
+      "fn_small": 250,
+      "n_detections": 4164,
+      "n_gt": 2163
+    }
+  }
+}

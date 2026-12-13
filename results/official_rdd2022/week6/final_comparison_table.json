@@ -1,0 +1,60 @@
+[
+  {
+    "model_id": "final_selected",
+    "display_name": "YOLO11n @ 800 (Week 5 selected)",
+    "role": "final_selected",
+    "split_label": "Validation",
+    "imgsz": 800,
+    "conf_locked": 0.05,
+    "map50": 0.5342258879507463,
+    "map50_95": 0.27327766828713324,
+    "precision": 0.5954708870274819,
+    "recall": 0.4991534231726439,
+    "f1": 0.543075,
+    "small_object_ap50": 0.2866528932203191,
+    "D00_ap50": 0.5455092338786676,
+    "D10_ap50": 0.5057841206130347,
+    "D20_ap50": 0.6552656569035156,
+    "D40_ap50": 0.4303445404077674,
+    "parameters": 2605612,
+    "gflops": 6.5712,
+    "latency_ms_mean": 9.909,
+    "throughput_img_s": 100.922
+  },
+  {
+    "model_id": "final_selected",
+    "display_name": "YOLO11n @ 800 (Week 5 selected)",
+    "role": "final_selected",
+    "split_label": "Test",
+    "imgsz": 800,
+    "conf_locked": 0.05,
+    "map50": 0.5298613107922955,
+    "map50_95": 0.2689984568950047,
+    "precision": 0.5853625219851908,
+    "recall": 0.5026444709198651,
+    "f1": 0.540859,
+    "small_object_ap50": 0.2897705573653857,
+    "D00_ap50": 0.532645088813884,
+    "D10_ap50": 0.5272118222651563,
+    "D20_ap50": 0.6449933410146236,
+    "D40_ap50": 0.41459499107551806,
+    "parameters": 2605612,
+    "gflops": 6.5712,
+    "latency_ms_mean": 9.909,
+    "throughput_img_s": 100.922
+  },
+  {
+    "model_id": "yolov8n",
+    "display_name": "YOLOv8n Week 3 baseline",
+    "split_label": "Pending",
+    "status": "checkpoint_missing",
+    "checkpoint": "results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt"
+  },
+  {
+    "model_id": "yolo11n",
+    "display_name": "YOLO11n Week 4 strong baseline",
+    "split_label": "Pending",
+    "status": "checkpoint_missing",
+    "checkpoint": "results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt"
+  }
+]

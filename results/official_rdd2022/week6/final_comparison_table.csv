@@ -1,0 +1,5 @@
+model_id,display_name,role,split_label,imgsz,conf_locked,map50,map50_95,precision,recall,f1,small_object_ap50,D00_ap50,D10_ap50,D20_ap50,D40_ap50,parameters,gflops,latency_ms_mean,throughput_img_s,status,checkpoint
+final_selected,YOLO11n @ 800 (Week 5 selected),final_selected,Validation,800,0.05,0.5342258879507463,0.27327766828713324,0.5954708870274819,0.4991534231726439,0.543075,0.2866528932203191,0.5455092338786676,0.5057841206130347,0.6552656569035156,0.4303445404077674,2605612,6.5712,9.909,100.922,,
+final_selected,YOLO11n @ 800 (Week 5 selected),final_selected,Test,800,0.05,0.5298613107922955,0.2689984568950047,0.5853625219851908,0.5026444709198651,0.540859,0.2897705573653857,0.532645088813884,0.5272118222651563,0.6449933410146236,0.41459499107551806,2605612,6.5712,9.909,100.922,,
+yolov8n,YOLOv8n Week 3 baseline,,Pending,,,,,,,,,,,,,,,,,checkpoint_missing,results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt
+yolo11n,YOLO11n Week 4 strong baseline,,Pending,,,,,,,,,,,,,,,,,checkpoint_missing,results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt

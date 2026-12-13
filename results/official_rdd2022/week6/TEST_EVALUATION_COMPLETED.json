@@ -1,0 +1,10 @@
+{
+  "protocol_id": "off_week6_final_v1",
+  "completed_at_utc": "2026-12-13T02:10:00.897327+00:00",
+  "dataset_hash": "a9bad058971ade44",
+  "conf_locked": 0.05,
+  "force_rerun": false,
+  "models_evaluated": [
+    "final_selected"
+  ]
+}
