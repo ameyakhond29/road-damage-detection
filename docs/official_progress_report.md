@@ -149,4 +149,4 @@ Full write-up: `docs/final_official_results.md`. Slides: `presentation/DATA255_W
 | Full-split country census (current = 2k-image sample) | optional |
 | Additional seeds (1, 2) / combined@800 re-run | optional |
 
-See `docs/CONTEXT.md` / `docs/LLM_HANDOFF.md`.
+Team status notes live on branch `team-kit` (not part of submission).
