@@ -380,8 +380,9 @@ def main() -> int:
             return 2
 
     data_info = resolve_training_data(
-        config_path=protocol.get("data", "configs/rdd2022.yaml"),
-        raw_root=args.data_root or None,
+        "official",
+        config=protocol.get("data", "configs/rdd2022.yaml"),
+        data_root=args.data_root or None,
     )
     data_yaml = Path(data_info["ultralytics_yaml"])
     processed_root = ROOT / "data" / "processed"
