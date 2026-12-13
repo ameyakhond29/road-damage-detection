@@ -42,5 +42,5 @@ Artifacts: `results/week5_official_outputs/`.
 - [x] Seed-0 Week 5 single-factor metrics archived
 - [x] Final model experiment name written
 - [x] `configs/final_evaluation_official.yaml` updated with final model
-- [ ] `protocol_frozen: true` + one-shot test eval (needs processed data + GPU)
-- [ ] Confidence threshold locked on validation only
+- [x] `protocol_frozen: true` (2026-12-12); one-shot test eval **running** on Kaggle
+- [ ] Confidence threshold locked on validation only (written by final-eval job)
