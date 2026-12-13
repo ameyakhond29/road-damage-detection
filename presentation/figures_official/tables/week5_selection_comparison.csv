@@ -1,0 +1,11 @@
+# Official RDD2022 — Week 5 selection locked (validation only)
+# Selected: yolo11n_800 (val mAP@0.5 0.534). Combined cancelled — no metrics.
+# Caveat: validation-only; no official test metric yet. Date: 2026-12-12
+
+model,role,split,imgsz,map50,map50_95,precision,recall,params_m,gflops,t4_latency_ms,d40_ap50,status
+YOLOv8n,week3_baseline,Validation,640,0.516,0.265,0.592,0.492,3.01,,,0.416,done
+YOLO11n,week4_baseline_control,Validation,640,0.524,0.268,0.601,0.493,2.62,6.6,9.31,,done
+yolo11n_p2_640,week5_ablation,Validation,640,0.503,0.258,0.565,0.484,2.67,10.46,14.18,0.395,done
+yolo11n_attention_640,week5_ablation,Validation,640,0.501,0.254,0.563,0.482,2.62,10.72,12.03,0.393,done
+yolo11n_800,week5_SELECTED,Validation,800,0.534,0.273,0.595,0.499,2.62,6.67,10.57,0.430,SELECTED
+combined_800,week5_ablation,Validation,800,,,,,,,cancelled_no_artifacts

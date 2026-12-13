@@ -1,0 +1,20 @@
+{
+  "command": "python scripts/train_week5_ablation.py --experiment yolo11n_p2_640 --epochs 50 --imgsz 640 --batch 16 --seed 0 --workers 2 --device 0",
+  "argv": [
+    "scripts/train_week5_ablation.py",
+    "--experiment",
+    "yolo11n_p2_640",
+    "--epochs",
+    "50",
+    "--imgsz",
+    "640",
+    "--batch",
+    "16",
+    "--seed",
+    "0",
+    "--workers",
+    "2",
+    "--device",
+    "0"
+  ]
+}

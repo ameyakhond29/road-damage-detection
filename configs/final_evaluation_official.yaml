@@ -1,0 +1,116 @@
+# Frozen Week 6 final evaluation protocol — OFFICIAL RDD2022
+# Status: FINAL MODEL SELECTED. Test evaluation NOT YET EXECUTED
+# (protocol_frozen remains false until the one-shot test is ready to run).
+#
+# Rules:
+#   1. Select checkpoint and confidence threshold on VALIDATION ONLY.
+#   2. Run held-out TEST evaluation (5,018 images) exactly ONCE per model after freeze.
+#   3. Never retune after viewing test results.
+#   4. Label every metric Validation vs Test explicitly.
+
+protocol_id: off_week6_final_v1
+protocol_frozen: false
+freeze_date_utc: Pending
+test_evaluation_completed: false
+dataset: official_rdd2022
+dataset_hash: a9bad058971ade44
+split_id: grouped_70_15_15_seed6845
+
+data: configs/rdd2022.yaml
+split_files:
+  train: data/splits/train.csv
+  val: data/splits/val.csv
+  test: data/splits/test.csv
+
+class_mapping:
+  D00: 0
+  D10: 1
+  D20: 2
+  D40: 3
+nc: 4
+names:
+  - D00
+  - D10
+  - D20
+  - D40
+
+# Selected on validation only (2026-12-12): YOLO11n @ 800
+# See docs/week5_model_selection_decision.md
+final_model:
+  experiment: yolo11n_800
+  experiment_id: OFF-W6-EVAL-final
+  display_name: YOLO11n @ 800 (Week 5 selected)
+  architecture: stock YOLO11n Detect(P3, P4, P5); input 800
+  checkpoint: results/week5_official_outputs/yolo11n_800/seed_0/train/weights/best.pt
+  selection_source: docs/week5_model_selection_decision.md
+  selection_metric: val_mAP50
+  selection_value: 0.534
+  test_used_for_selection: false
+  input_resolution: 800
+  seed: 0
+
+baselines:
+  yolov8n:
+    experiment_id: OFF-W6-EVAL-yolov8n
+    display_name: YOLOv8n Week 3 baseline
+    checkpoint: results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt
+    input_resolution: 640
+    seed: 0
+  yolo11n:
+    experiment_id: OFF-W6-EVAL-yolo11n
+    display_name: YOLO11n Week 4 strong baseline
+    checkpoint: results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt
+    input_resolution: 640
+    seed: 0
+
+week5_best_ablation:
+  experiment: yolo11n_800
+  display_name: YOLO11n @ 800 (best Week 5 ablation)
+  checkpoint: results/week5_official_outputs/yolo11n_800/seed_0/train/weights/best.pt
+  identical_to_final: true
+
+imgsz: 800
+iou_threshold: 0.7
+max_det: 300
+conf_for_map: 0.001
+confidence_threshold: 0.25
+
+conf_selection:
+  split: val
+  candidates:
+    - 0.05
+    - 0.1
+    - 0.25
+    - 0.4
+    - 0.5
+    - 0.65
+  criterion: max_f1_then_precision
+  status: pending
+  selected_conf: null
+
+small_object_area_threshold: 0.02
+localization_iou_poor: 0.5
+
+country_analysis:
+  create_new_split: false
+  countries:
+    - China_MotorBike
+    - Czech
+    - India
+    - Japan
+    - Norway
+    - United_States
+  note: >
+    All six countries appear in train, val, and test splits of official RDD2022
+    (grouped_70_15_15_seed6845). Per-country metrics are reported separately for
+    Validation and Test without creating a new split.
+
+hardware_target: NVIDIA T4
+output_dir: results/official_rdd2022/week6
+
+rules:
+  - Select checkpoint and confidence on validation only
+  - Run held-out test evaluation exactly once per model after freeze
+  - Do not retune after viewing test results
+  - Label every metric Validation vs Test explicitly
+  - Do not fabricate metrics; mark unfinished as Pending

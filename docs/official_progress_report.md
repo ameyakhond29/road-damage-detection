@@ -1,9 +1,9 @@
 # Official RDD2022 progress report (living source of truth)
 
 **Last updated:** 2026-12-11
-**Status:** Official data pipeline complete + YOLOv8n (Week 3) and YOLO11n (Week 4) baselines,
-validation only.
-**Not done:** Week 5 ablations, Week 6 test evaluation — all on official data.
+**Status:** Official data pipeline complete + YOLOv8n (Week 3) and YOLO11n (Week 4) baselines +
+Week 5 complete for single-factor ablations; selected YOLO11n@800 (val mAP@0.5 0.534). Combined cancelled.
+**Not done:** Week 6 frozen test evaluation on official data. Combined ablation incomplete.
 
 Numbers here are transcribed from the submitted progress report PDF and the Kaggle run that
 produced them. Do not invent metrics. Validation-only values are optimistic (same split used
@@ -115,14 +115,30 @@ Run artifacts: `results/yolo11n_week4_outputs/` (downloaded from Kaggle;
 
 ---
 
+## 2c. Week 5 ablations (official data, validation only) — LOCKED
+
+Control = YOLO11n Week 4 (val mAP@0.5 **0.524**). Seed 0, 50 epochs, T4.
+
+| Experiment | Status | Val mAP@0.5 | Val mAP@0.5:0.95 | D40 AP@0.5 | Notes |
+|---|---|---:|---:|---:|---|
+| YOLO11n control (W4) | done | 0.524 | 0.268 | not logged | control |
+| `yolo11n_p2_640` | done | 0.503 | 0.258 | 0.395 | worse |
+| `yolo11n_attention_640` | done | 0.501 | 0.254 | 0.393 | worse |
+| **`yolo11n_800`** | **SELECTED** | **0.534** | **0.273** | **0.430** | only single-factor win |
+| `combined_800` | cancelled | — | — | — | empty Kaggle outputs |
+
+**Selection:** `yolo11n_800` (docs/week5_model_selection_decision.md). Combined not re-run (time).  
+Artifacts: `results/week5_official_outputs/` · slides pack: `presentation/figures_official/`.
+
+
 ## 3. Pending on official data
 
 | Item | Status | Owner artifact |
 |---|---|---|
 | Archive YOLOv8n `metrics.json` / `results.csv` / `best.pt` from Kaggle into repo | pending | `results/official_rdd2022/week3/` |
 | YOLO11n baseline (Week 4), matched settings | **done (val only)** — mAP@0.5 0.524 | `results/yolo11n_week4_outputs/` |
-| Week 5 ablations (P2, attention, 800, combined), seed 0 | not run | `scripts/train_week5_ablation.py` |
-| Week 6 frozen test eval + error analysis | not run | `docs/final_evaluation_protocol_official.md` |
+| Week 5 ablations (P2, attention, 800, combined), seed 0 | **in progress** — P2 done; attn+800 running; combined queued | `results/week5_official_outputs/` |
+| Week 6 frozen test eval + error analysis | not run (script ready: `scripts/run_final_evaluation_official.py`) | `docs/final_evaluation_protocol_official.md` |
 | Week 7 refresh with official figures/slides | partial | reports + `presentation/` |
 | Additional seeds (1, 2) | pending | compute permitting |
 

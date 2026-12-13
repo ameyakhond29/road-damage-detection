@@ -43,7 +43,12 @@ results/smoke_test/**
 .DS_Store
 Thumbs.db
 
-# Secrets
+# Secrets (never commit API tokens / credentials)
 .env
 *.key
 credentials.json
+kaggle.json
+access token
+access_token
+.kaggle_api_token
+**/access token

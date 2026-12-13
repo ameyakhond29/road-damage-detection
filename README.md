@@ -178,15 +178,20 @@ pip install -r requirements.txt          # includes streamlit
 streamlit run dashboard/app.py
 ```
 
-Pages: **Overview**, **Dataset explorer** (split sizes, class/country charts, validation-image
-browser with ground-truth boxes when `data/processed/` is present), **Inference demo**,
-**Results**, **Pipeline status**. It is driven entirely by committed artifacts
-(`data/splits/`, `data/splits/split_summary.json`) and the authoritative validation metrics in
-`docs/official_progress_report.md`. The inference tab activates only when a YOLO `best.pt` is
-present locally (the official checkpoint is gitignored — copy it from Kaggle into
-`results/official_rdd2022/week3/yolov8n_baseline/train/weights/best.pt`). The app labels every
-metric validation-only, never browses the test split for tuning, and shows no fixture metric as
-real performance.
+### How to demo (≈5 minutes)
+
+1. From the repo root: `streamlit run dashboard/app.py`
+2. **Overview** → problem, 4 classes, official-data snapshot.
+3. **Dataset explorer** → split sizes / class & country charts (validation browser only).
+4. **Results** → YOLOv8n vs YOLO11n validation comparison; Week 5 rows appear as ablations finish.
+5. **Inference demo** (optional) → needs a local `best.pt` (gitignored). Preferred paths:
+   - `results/yolo11n_week4_outputs/train/weights/best.pt`
+   - `results/official_rdd2022/week4/yolo11n_baseline/train/weights/best.pt`
+   - `results/week5_official_outputs/<exp>/seed_0/train/weights/best.pt`
+6. **Pipeline status** → what is done vs pending on official RDD2022.
+
+Hard rules the UI enforces: validation-only labels, no test-set tuning browser, no fixture
+metrics as real performance, no raw dataset or API tokens bundled.
 
 ## Reproduction instructions (LEGACY fixture protocol)
 
