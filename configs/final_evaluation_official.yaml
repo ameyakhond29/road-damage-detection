@@ -73,6 +73,7 @@ imgsz: 800
 iou_threshold: 0.7
 max_det: 300
 conf_for_map: 0.001
+# NOT the locked threshold — legacy/default UI placeholder. Use conf_selection.selected_conf (0.05).
 confidence_threshold: 0.25
 
 conf_selection:

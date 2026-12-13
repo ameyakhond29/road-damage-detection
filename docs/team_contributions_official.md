@@ -1,7 +1,7 @@
 # Team contributions
 
 Each member should confirm or correct their own section before final submission.
-**Last review pass:** 2026-12-11 (draft refreshed for official-data status; members still need to sign off).
+**Last review pass:** 2026-12-13 (post Week 6 frozen test; members still need to sign off).
 
 ## Ameya — data pipeline, conversion, splits, validation
 
@@ -20,28 +20,32 @@ Each member should confirm or correct their own section before final submission.
 - Baseline comparison tooling and Week 3/4 shell runners  
 - Week 4 results packaging (`results/yolo11n_week4_outputs/`)  
 
-## Tejas — architecture changes and ablations
+## Tejas — architecture ablations, selection lock, frozen test run, demo & deck
 
-- YOLO11n P2 / attention / combined model YAMLs  
-- Week 5 ablation configs and `train_week5_ablation.py`  
-- Model registry / resolve helpers  
-- Unit tests for custom model components  
-- Official Week 5 Kaggle ablation campaign (P2 complete; attention/800 running; combined queued)  
-- Official Week 6 evaluation port (`scripts/run_final_evaluation_official.py`) + Streamlit demo polish  
+- YOLO11n P2 / attention / 800 model YAMLs and Week 5 ablation configs  
+- `train_week5_ablation.py` and model registry / resolve helpers  
+- Official Week 5 Kaggle ablation campaign (**seed 0 only**: P2, attention, and 800 completed; combined run cancelled — no artifacts)  
+- Week 5 validation-only model selection documentation (`docs/week5_model_selection_decision.md`)  
+- Week 6 official evaluation: `scripts/run_final_evaluation_official.py` port, Kaggle kernel for **one-shot frozen test** (test mAP@0.5 = 0.530), checkpoint/config wiring  
+- Streamlit demo polish (`run_demo.sh` path), presentation deck build and rubric-aligned figures on `main`; internal demo script on `team-kit` branch  
+- Repository integration pushes and `team-kit` vs `main` split for submission vs team prep  
 
-## Vrishin — evaluation, benchmarking, error analysis
+**Tejas did not (do not claim in personal report wording):** build the primary dataset pipeline alone; train Week 3/4 baselines; author all Week 4–6 evaluation tooling from scratch; run multi-seed or OOD-country experiments.
 
-- Week 4–6 evaluation scripts (val/test labeling)  
-- Confidence lock, final held-out evaluation, country analysis  
-- Error analysis galleries and FP/FN CSV  
-- Efficiency benchmarking and Week 6/7 packaging / reproduction  
-- Will own official Week 6 frozen test eval once Week 5 selection is finalized  
+## Vrishin — evaluation tooling, error analysis, packaging
+
+- Week 4–6 evaluation scripts (val/test labeling, metrics tables)  
+- Confidence-threshold sweep and lock workflow (locked **0.05** on validation before test)  
+- Error analysis galleries, FP/FN exports, efficiency hooks in evaluation pipeline  
+- Country **sample** breakdown (diagnostic subset — not a held-out OOD protocol)  
+- Week 6/7 results packaging and reproduction notes  
+
+**Note for sign-off:** Frozen test **execution** on Kaggle was driven by Tejas after selection lock; Vrishin should confirm which analysis tables/galleries they produced vs reused from the automated Week 6 run.
 
 ## Collaboration
 
 - Shared GitHub: https://github.com/ameyakhond29/road-damage-detection  
-- Kaggle T4 used for official training (matched settings logged in `docs/experiment_log.md`)  
+- Kaggle T4 used for official training and frozen evaluation (settings in `docs/experiment_log.md` and `configs/final_evaluation_official.yaml`)  
 - AI assistance disclosed in `docs/AI_use.md`  
 
-**Sign-off:** this section was refreshed from repository structure and official progress
-docs. Each member must confirm or correct their own bullets before submission.
+**Sign-off:** Each member must confirm or correct their own bullets before submission.
