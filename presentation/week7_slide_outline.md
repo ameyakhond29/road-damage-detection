@@ -5,7 +5,7 @@ Suggested length: ~10–12 minutes. Prefer **official** artifacts under
 `results/week5_official_outputs/`. Do **not** cite legacy `figures/final/` /
 `tables/final/` fixture metrics as RDD2022 performance.
 
-**Last numbers refresh:** 2026-12-11 (Week 3–4 + P2; attention/800/combined Pending).
+**Last numbers refresh:** 2026-12-13 — Week 5 locked (YOLO11n@800) + frozen **test mAP@0.5 = 0.530**.
 
 ---
 
@@ -83,31 +83,38 @@ Suggested length: ~10–12 minutes. Prefer **official** artifacts under
 - **Speaker notes:** Do not invent Pending numbers. Update from `results/week5_official_outputs/` and `docs/week5_model_selection_decision.md`.  
 - **Owner:** Tejas
 
-## Slide 9 — Final test results (Week 6)
+## Slide 9 — Final test results (frozen)
 
-- **Content:** Status = **not executed yet** on official data. Protocol: lock conf on val → one-shot test (5,018).  
-- **Suggested table:** Leave Val vs Test columns blank / “Pending”; after freeze use `results/official_rdd2022/week6/final_comparison_table.csv`  
-- **Speaker notes:** Script ready: `scripts/run_final_evaluation_official.py`. Never retune after test.  
+- **Content:** Conf locked on val at **0.05** → one-shot test (5,018). Never retuned after test.  
+- **Table (selected YOLO11n @ 800):**
+
+| Split | mAP@0.5 | mAP@0.5:0.95 | P | R | D40 AP50 |
+|---|---:|---:|---:|---:|---:|
+| Validation | 0.534 | 0.273 | 0.595 | 0.499 | 0.430 |
+| **Test** | **0.530** | **0.269** | **0.585** | **0.503** | **0.415** |
+
+- **Artifacts:** `results/official_rdd2022/week6/final_comparison_table.csv`, `docs/final_official_results.md`  
+- **Speaker notes:** Val→test gap only −0.004. Say “validation” vs “test” explicitly.  
 - **Owner:** Vrishin
 
 ## Slide 10 — Error analysis and efficiency
 
-- **Content (when ready):** FP/FN / D40 misses / country breakdown / params·GFLOPs·latency  
-- **Available now:** YOLO11n 9.31 ms; P2 14.18 ms / 10.46 GFLOPs; Week 4 PR + confusion plots in `results/yolo11n_week4_outputs/`  
-- **Speaker notes:** D40 remains the safety-relevant weak class (YOLOv8n val recall 0.364; P2 D40 AP50 0.395).  
+- **Content:** D40 weakest; sampled country/error (2k/split); T4 efficiency  
+- **Available:** Selected T4 lat **9.91 ms** · 6.57 GFLOPs · 2.61M params; country CSV under `results/official_rdd2022/week6/`  
+- **Speaker notes:** D40 test AP50 0.415; China easiest in sample; Czech/India harder. Note sample ≠ full census.  
 - **Owner:** Vrishin
 
 ## Slide 11 — Limitations and future work
 
-- **Content:** Shortened training budget vs protocol; single seed so far; no official test metric yet; not a country-held-out protocol; optional seeds 1/2  
+- **Content:** Shortened training budget vs protocol; single seed; country analysis sampled (2k); not country-held-out; baseline test ckpts not re-run (missing weights); optional seeds 1/2  
 - **Suggested visual:** Bullet list only  
 - **Speaker notes:** No unsupported SOTA claims; separate validation vs test clearly.  
 - **Owner:** Tejas + Vrishin
 
 ## Slide 12 — Conclusion and contributions
 
-- **Content:** Provisional selected model = YOLO11n@640 (pending remaining Week 5); reproducible pipeline; role summary; AI disclosure one-liner  
-- **Suggested visual:** Contribution grid from `docs/team_contributions.md` + live Streamlit demo (`streamlit run dashboard/app.py`)  
+- **Content:** Selected = **YOLO11n@800** (val 0.534 / test 0.530); reproducible pipeline; role summary; AI disclosure one-liner  
+- **Suggested visual:** Contribution grid + live Streamlit demo (`./run_demo.sh`)  
 - **Speaker notes:** Point to README “How to demo”; thank instructors.  
 - **Owner:** All (Vrishin closes)
 

@@ -1,13 +1,13 @@
 # Official RDD2022 progress report (living source of truth)
 
-**Last updated:** 2026-12-11
-**Status:** Official data pipeline complete + YOLOv8n (Week 3) and YOLO11n (Week 4) baselines +
-Week 5 complete for single-factor ablations; selected YOLO11n@800 (val mAP@0.5 0.534). Combined cancelled.
-**Not done:** Week 6 frozen test evaluation on official data. Combined ablation incomplete.
+**Last updated:** 2026-12-13  
+**Status:** Official pipeline + baselines + Week 5 ablations complete. **Selected YOLO11n@800**
+(val mAP@0.5 **0.534**). Combined cancelled. **Frozen test complete:** test mAP@0.5 **0.530**,
+conf locked on val at **0.05**. See `docs/final_official_results.md` and
+`results/official_rdd2022/week6/`.
 
-Numbers here are transcribed from the submitted progress report PDF and the Kaggle run that
-produced them. Do not invent metrics. Validation-only values are optimistic (same split used
-for checkpoint selection). No official-data **test** metric exists yet.
+Numbers here are from official Kaggle runs. Do not invent metrics. Label Validation vs Test
+explicitly. Validation values used for selection are optimistic (same split for checkpointing).
 
 ---
 
@@ -33,7 +33,7 @@ D01 (179), D11 (45), one D0w0 (probable typo).
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Train | 25,355 | 36,545 | 9,969 | 17,328 | 7,448 | 7,222 | 4,547 |
 | Validation | 5,163 | 7,540 | 1,985 | 3,493 | 1,541 | 1,563 | 943 |
-| Test (internal, unused) | 5,018 | 7,300 | 1,947 | 3,414 | 1,506 | 1,467 | 913 |
+| Test (frozen one-shot eval done) | 5,018 | 7,300 | 1,947 | 3,414 | 1,506 | 1,467 | 913 |
 | Purged | 448 | 553 | 235 | — | — | — | — |
 
 Leakage check PASSED (0 IDs/groups/duplicate clusters/MD5 cross splits; 0 within-country
@@ -131,15 +131,22 @@ Control = YOLO11n Week 4 (val mAP@0.5 **0.524**). Seed 0, 50 epochs, T4.
 Artifacts: `results/week5_official_outputs/` · slides pack: `presentation/figures_official/`.
 
 
-## 3. Pending on official data
+## 3. Frozen final evaluation (complete)
 
-| Item | Status | Owner artifact |
-|---|---|---|
-| Archive YOLOv8n `metrics.json` / `results.csv` / `best.pt` from Kaggle into repo | pending | `results/official_rdd2022/week3/` |
-| YOLO11n baseline (Week 4), matched settings | **done (val only)** — mAP@0.5 0.524 | `results/yolo11n_week4_outputs/` |
-| Week 5 ablations (P2, attention, 800, combined), seed 0 | **in progress** — P2 done; attn+800 running; combined queued | `results/week5_official_outputs/` |
-| Week 6 frozen test eval + error analysis | not run (script ready: `scripts/run_final_evaluation_official.py`) | `docs/final_evaluation_protocol_official.md` |
-| Week 7 refresh with official figures/slides | partial | reports + `presentation/` |
-| Additional seeds (1, 2) | pending | compute permitting |
+| Split | mAP@0.5 | mAP@0.5:0.95 | P | R | D40 AP50 |
+|---|---:|---:|---:|---:|---:|
+| Validation | 0.534 | 0.273 | 0.595 | 0.499 | 0.430 |
+| **Test (one-shot)** | **0.530** | **0.269** | **0.585** | **0.503** | **0.415** |
 
-See `docs/CONTEXT.md` / `docs/LLM_HANDOFF.md` for the full resume plan and hard rules.
+Conf locked on validation: **0.05**. Artifacts: `results/official_rdd2022/week6/`.  
+Full write-up: `docs/final_official_results.md`. Slides: `presentation/DATA255_Week7_Road_Damage_Detection.pptx`.
+
+## 4. Optional leftovers (not blockers)
+
+| Item | Status |
+|---|---|
+| Archive YOLOv8n / YOLO11n@640 `best.pt` for baseline *test* comparison | optional (val metrics already reported) |
+| Full-split country census (current = 2k-image sample) | optional |
+| Additional seeds (1, 2) / combined@800 re-run | optional |
+
+See `docs/CONTEXT.md` / `docs/LLM_HANDOFF.md`.
