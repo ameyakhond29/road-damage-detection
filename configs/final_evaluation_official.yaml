@@ -1,6 +1,6 @@
 # Frozen Week 6 final evaluation protocol — OFFICIAL RDD2022
-# Status: FINAL MODEL SELECTED. Test evaluation NOT YET EXECUTED
-# (protocol_frozen remains false until the one-shot test is ready to run).
+# Status: FINAL MODEL SELECTED. Protocol FROZEN for one-shot test evaluation.
+# test_evaluation_completed flips true after scripts/run_final_evaluation_official.py.
 #
 # Rules:
 #   1. Select checkpoint and confidence threshold on VALIDATION ONLY.
@@ -9,8 +9,8 @@
 #   4. Label every metric Validation vs Test explicitly.
 
 protocol_id: off_week6_final_v1
-protocol_frozen: false
-freeze_date_utc: Pending
+protocol_frozen: true
+freeze_date_utc: 2026-12-13T00:40:07Z
 test_evaluation_completed: false
 dataset: official_rdd2022
 dataset_hash: a9bad058971ade44
