@@ -1117,7 +1117,7 @@ async function main() {
       rectRadius: 0.08,
       objectName: "w6box",
     });
-    s.addText("Week 6 official test", {
+    s.addText("Frozen official test", {
       x: 0.75,
       y: 1.05,
       w: 3.9,
@@ -1128,7 +1128,7 @@ async function main() {
       margin: 0,
       isTextBox: true,
     });
-    s.addText("NOT EXECUTED YET", {
+    s.addText("Test mAP@0.5 = 0.530", {
       x: 0.75,
       y: 1.45,
       w: 3.9,
@@ -1140,7 +1140,7 @@ async function main() {
       isTextBox: true,
     });
     s.addText(
-      "Protocol ready: lock conf on val → one-shot test (5,018). Script: run_final_evaluation_official.py. Never retune after test.",
+      "Val 0.534 → Test 0.530 (Δ −0.004). Conf locked on val at 0.05. One-shot; never retuned after test.",
       {
         x: 0.75,
         y: 1.95,
@@ -1215,9 +1215,9 @@ async function main() {
     });
     s.addText(
       [
-        { text: "D40 remains the weak / safety-relevant class (YOLOv8n val recall 0.364; selected D40 AP50 = 0.430).", options: { bullet: true, breakLine: true } },
-        { text: "Architecture tricks (P2, attention) increased cost without lifting mAP — resolution helped more.", options: { bullet: true, breakLine: true } },
-        { text: "Country / FP-FN deep dive planned with frozen test outputs (Week 6).", options: { bullet: true } },
+        { text: "D40 remains weakest (test AP50 0.415; val 0.430).", options: { bullet: true, breakLine: true } },
+        { text: "P2 / attention raised cost without lifting mAP — imgsz 800 helped.", options: { bullet: true, breakLine: true } },
+        { text: "Country sample (2k/split): China easiest; Czech/India harder (proxy F1).", options: { bullet: true } },
       ],
       {
         x: 0.75,
@@ -1232,7 +1232,7 @@ async function main() {
       }
     );
     s.addNotes(
-      "Be explicit: no official test metric yet. D40 is the weak class. Script is ready for one-shot eval when GPU is available."
+      "Official test is done: 0.530 mAP@0.5. Emphasize small val→test gap and D40 weakness."
     );
   }
 
@@ -1254,11 +1254,11 @@ async function main() {
     const left = [
       { t: "Shortened training", d: "50 epochs vs protocol 100" },
       { t: "Single seed so far", d: "seed 0 only; seeds 1/2 optional" },
-      { t: "No official test metric", d: "Week 6 pending GPU time" },
+      { t: "Sampled country analysis", d: "2k images/split; not full census" },
       { t: "Not country held-out", d: "Grouped split, not OOD-by-country" },
     ];
     const right = [
-      { t: "Run frozen test", d: "Lock conf on val → one-shot test" },
+      { t: "Full country census", d: "Extend error scan past 2k sample" },
       { t: "Multi-seed confirm", d: "Reproduce 800 win on seeds 1–2" },
       { t: "Error taxonomy", d: "FP/FN + country breakdown" },
       { t: "Optional re-run combined", d: "If compute returns" },
@@ -1374,10 +1374,10 @@ async function main() {
     });
 
     const takes = [
-      "Selected: YOLO11n @ 800 — val mAP@0.5 = 0.534 (+0.010 vs control)",
+      "Selected: YOLO11n @ 800 — val 0.534 / test 0.530 mAP@0.5",
       "P2 and attention did not help; higher resolution did",
       "Reproducible official RDD2022 pipeline + Streamlit demo",
-      "Held-out test still frozen — Week 6 protocol ready",
+      "Conf locked on val (0.05); one-shot test; no retune",
     ];
     takes.forEach((t, i) => {
       s.addText(`${i + 1}`, {

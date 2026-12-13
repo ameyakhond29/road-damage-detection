@@ -33,7 +33,7 @@ Artifacts: `results/week5_official_outputs/`.
 ## Caveats (say in demo)
 
 - Metrics are **validation-only** (optimistic; same split used for checkpoint selection).
-- Official held-out **test** evaluation (Week 6) is still Pending.
+- Official held-out **test** mAP@0.5 = **0.530** (see `docs/final_official_results.md`).
 - Training budget shortened vs original protocol (50 epochs / matched to Week 3–4).
 - Single seed (0).
 
@@ -42,5 +42,5 @@ Artifacts: `results/week5_official_outputs/`.
 - [x] Seed-0 Week 5 single-factor metrics archived
 - [x] Final model experiment name written
 - [x] `configs/final_evaluation_official.yaml` updated with final model
-- [x] `protocol_frozen: true` (2026-12-12); one-shot test eval **running** on Kaggle
-- [ ] Confidence threshold locked on validation only (written by final-eval job)
+- [x] `protocol_frozen: true` + one-shot test eval **COMPLETE** (test mAP@0.5 = 0.530)
+- [x] Confidence threshold locked on validation only (**0.05**)

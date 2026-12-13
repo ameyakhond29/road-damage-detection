@@ -57,3 +57,12 @@ presentation/figures_official/
 - `results/week5_official_outputs/*/seed_0/metrics.json`
 - `results/yolo11n_week4_outputs/metrics.json`
 - `docs/official_progress_report.md`
+
+## Final test numbers (2026-12-13)
+
+| Split | mAP@0.5 | mAP@0.5:0.95 |
+|---|---:|---:|
+| Validation | 0.534 | 0.273 |
+| **Test** | **0.530** | **0.269** |
+
+Conf locked on val: **0.05**. Tables: `figures_official/tables/final_comparison_table.csv`, `country_results.csv`. Report: `docs/final_official_results.md`.
