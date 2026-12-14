@@ -1,0 +1,386 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[letterpaper,margin=0.68in]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{balance}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+\definecolor{linkblue}{RGB}{30,80,140}
+\definecolor{boxfill}{RGB}{245,245,242}
+\definecolor{boxline}{RGB}{58,58,66}
+\definecolor{accentg}{RGB}{47,107,79}
+\setlength{\columnsep}{0.24in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\graphicspath{{report_assets/}{./report_assets/}{./}}
+
+\title{Road Damage Detection Using Lightweight Object Detectors on RDD2022}
+
+\author{%
+\begin{tabular}{@{}cccc@{}}
+\begin{tabular}{c}Ameya Satish Khond\end{tabular} &
+\begin{tabular}{c}Prathmesh Mankar\end{tabular} &
+\begin{tabular}{c}Tejas Sawant\end{tabular} &
+\begin{tabular}{c}Vrishin Dharmesh\\Kunnatham Parambath\end{tabular}
+\end{tabular}\\[6pt]
+\textit{DATA-255 Deep Learning Project}}
+
+\date{}
+
+\newcommand{\mAP}{mAP@0.5}
+\newcommand{\figref}[1]{Fig.~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\end{@twocolumnfalse}
+]
+
+{\small
+\noindent\textbf{Abstract---}
+We built a small-YOLO pipeline on the official RDD2022 release to see whether simple changes can improve crack and pothole detection without blowing up compute. Our setup converts Pascal VOC labels to YOLO, keeps images with no boxes as negatives, and uses a fixed 70/15/15 grouped split with a perceptual-hash check so near-duplicates do not leak across train, val, and test. YOLOv8n is our reference baseline; YOLO11n@640 is the control we beat against. We tried three one-at-a-time changes: a P2 detection head, a lightweight attention block in the neck, and 800\,px input. We chose validation mAP@0.5 as the main metric before training and only touched the test split once, after picking the checkpoint and locking confidence on validation. YOLO11n@800 won selection (val mAP@0.5 0.534; frozen test 0.530). It stays at about 2.61M parameters and 6.57 GFLOPs, with 9.91\,ms GPU latency on a T4 in our final eval run. Alligator cracks (D20) score best; potholes (D40) are still the hard class. Bumping resolution helped modestly; the custom P2 and attention runs did not beat the control.
+\par}
+
+\vspace{4pt}
+\noindent\textit{Index Terms---} road damage detection, RDD2022, YOLO, lightweight object detection, small objects, reproducible evaluation
+\vspace{10pt}
+
+\section{Introduction}
+
+Cities and agencies still rely heavily on manual road surveys, which do not scale well. For a nano detector the job is awkward: longitudinal cracks can be only a few pixels wide, pothole boundaries are messy, and pavement looks different across countries, cameras, and weather. RDD2022 gives a shared benchmark with four classes we actually train on---D00 (longitudinal), D10 (transverse), D20 (alligator), and D40 (potholes)~\cite{arya2024}.
+
+Our research question is narrow on purpose: \emph{from a YOLO11n-sized model, which single change gives the best validation accuracy for the extra cost---a P2 head, neck attention, or 800\,px input?} We also wanted to know whether a gain on validation would still look reasonable on a held-out test split once we stopped tuning.
+
+What we shipped as a team: a full data path from VOC XML to YOLO labels (with a real count of dropped label types), a grouped split and pHash cleanup, baseline plus ablation training on Kaggle T4s, validation-only model pick, one frozen test run, and error/latency numbers we could show in demo slides. We are upfront that we only finished seed~0 and could not train the combined P2+attention model before the deadline.
+
+\section{Dataset and Data Preparation}
+
+\subsection{Source, labels, and audit}
+
+We used the CRDDC Figshare drop of RDD2022~\cite{arya2024,crddc} (\texttt{RDD2022\_released\_through\_CRDDC2022}). The Figshare page lists CC~BY~4.0; we cite that source, do not upload the raw ZIP to GitHub, and download it locally per the portal rules.
+
+The labeled train pool has 38,385 images in seven country folders, plus 9,035 official unlabeled test images we never trained on. We dropped China\_Drone (2,401 images) because drone views do not match the other road-level cameras. That left 35,984 images for conversion. We kept frames with zero supported boxes---14,136 negatives (39.3\%)---instead of throwing them away. After mapping to D00--D40 only, we have 51,938 boxes: 24,590 D00, 10,567 D10, 10,323 D20, 6,458 D40. Labels outside that set were counted and removed (e.g., D44, D50, D43, Repair, and a handful of odd codes like one malformed D0w0).
+
+Sanity checks passed on the modeling set: no broken images, no missing XML pairs, one bad box rejected. Median box area (relative to image) is tiny for D00/D10/D40 (about 0.01 or less) and larger for D20 (0.083), which matches what we see in qualitatives---thin cracks and small potholes are genuinely hard. Country mixes differ a lot (India has more potholes, Norway more D00; the US subset has no negatives after conversion). We mention that in the write-up instead of hiding it in scripts.
+
+Images sometimes show cars or people in the background. We only care about pavement damage, do not do face/plate work, and are not pitching this as a enforcement product. Annotations also have the usual competition noise---missed cracks, fuzzy box edges, extra class names in some countries.
+
+\subsection{Fixed split and leakage control}
+
+Our split name is \texttt{grouped\_70\_15\_15\_seed6845}. Inside each country we group filenames in blocks of 50 so consecutive frames tend to stay together. Exact MD5 duplicates and identical pHash images share a group. We also purge val/test images that sit in a within-country pHash pair (distance $\le 4$) with something in another split; that removed 448 rows from the lists but left files on disk for debugging. Augmentations (flip, mosaic, HSV jitter, etc.) happen at train time only---nothing like a global normalization is fit on val or test.
+
+Final counts: 25,355 train / 5,163 val / 5,018 internal test images, with 36,545 / 7,540 / 7,300 boxes. The leakage JSON reports zero cross-split hits on IDs, groups, MD5, or tight pHash pairs. The 9k official unlabeled test images were never used for training or model choice.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{pipeline.png}
+\caption{End-to-end flow: download, convert, split, train, pick on val, run test once.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Models and Experimental Design}
+
+\subsection{Detector families and variants}
+
+YOLOv8n is the older reference; YOLO11n@640 is our main control. Both are Ultralytics nano models with COCO-pretrained \texttt{.pt} weights~\cite{ultralytics}. We did not rewrite the trainer---our work is the RDD data plumbing, YAML variants, Kaggle runs, and eval scripts. COCO weights are general-purpose; they are not fine-tuned on RDD beforehand.
+
+The stock YOLO11n head detects on P3/P4/P5 at 640\,px. \figref{fig:arch} shows what we changed, one factor at a time:
+\begin{itemize}
+  \item \textbf{P2 head} (\texttt{yolo11n-p2.yaml}): extra P2/4 scale in the neck, Detect on P2--P5 (idea from FPN-style multi-scale work~\cite{lin2017}).
+  \item \textbf{Attention} (\texttt{yolo11n-attn.yaml}): Ultralytics C2PSA on the P3 neck feature (related to lightweight attention ideas~\cite{woo2018}, but we used their built-in block).
+  \item \textbf{800\,px input}: same architecture as control, larger \texttt{imgsz}.
+  \item \textbf{Combined} P2+attention (\texttt{yolo11n-p2-attn.yaml}): scheduled on Kaggle but cancelled when the job died; no numbers to report.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize\sffamily,
+  box/.style={draw=boxline, fill=boxfill, rounded corners=1.5pt, align=center, inner sep=3.5pt, minimum height=0.62cm},
+  arr/.style={-{Latex}, thick, boxline},
+  lab/.style={font=\scriptsize\sffamily\bfseries, accentg}
+]
+\node[box] (bb) {Backbone\\C3k2 + SPPF};
+\node[box, right=0.28cm of bb] (nk) {Neck FPN};
+\node[box, right=0.28cm of nk] (d) {Detect\\P3 / P4 / P5};
+\draw[arr] (bb) -- (nk);
+\draw[arr] (nk) -- (d);
+\node[lab, above=0.08cm of nk] {Control @ 640};
+
+\node[box, below=0.42cm of bb] (h1) {+ Detect P2/4};
+\node[box, below=0.42cm of nk] (h2) {+ C2PSA on P3};
+\node[box, below=0.42cm of d] (h3) {imgsz 800};
+\draw[arr] (bb.south) -- (h1.north);
+\draw[arr] (nk.south) -- (h2.north);
+\draw[arr] (d.south) -- (h3.north);
+\end{tikzpicture}}
+\caption{Control vs.\ our three ablations. Only one row was changed per experiment; combined P2+attention never finished.}
+\label{fig:arch}
+\end{figure}
+
+Everything else was held as constant as Kaggle allowed: same split files, same four classes, same Ultralytics hyperparameter block, same ``best val mAP@0.5'' checkpoint rule, same eval code. The 800\,px run did need a batch-size tweak on the GPU; we log the actual batch in the run args so it is not a secret confounder.
+
+\subsection{Training recipe}
+
+Training goes through Ultralytics~\cite{ultralytics} with \texttt{optimizer=auto}, lr 0.01 (final factor 0.01), momentum 0.937, weight decay $5\times10^{-4}$, 3 warmup epochs, patience 30, AMP on. Official runs: 50 epochs, seed 0, Tesla T4 on Kaggle. Loss weights follow their defaults (box 7.5, cls 0.5, DFL 1.5).
+
+Augmentations we cared about: HSV $(0.015,0.7,0.4)$, translate 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0; no rotation/shear/mixup/copy-paste. Newer Ultralytics versions also log RandAugment/erasing in \texttt{args.yaml}---we rely on those saved files if someone reproduces later.
+
+\subsection{Metrics and selection rule}
+
+We locked the primary metric before training: mean validation mAP@0.5 over D00--D40. We still report mAP@0.5:0.95, P/R, F1, per-class AP, small-object AP, and timing where we have them.
+
+Model choice uses val mAP@0.5 only. For inference we swept confidence on validation ($\{0.05, 0.10, \ldots, 0.65\}$, pick max F1 then precision) and froze \textbf{0.05} before looking at test. Note: \texttt{confidence\_threshold: 0.25} in an old YAML is just a default; \texttt{conf\_for\_map: 0.001} is only for Ultralytics' mAP routine. Test metrics never fed back into training or threshold tuning.
+
+\section{Results}
+
+\subsection{Baseline and ablation comparison}
+
+\tabref{tab:ablation} has the validation leaderboard (seed 0). YOLO11n@640 beats YOLOv8n (0.524 vs.\ 0.516). P2 and attention both drop below the control. Only raising input to 800\,px clears the bar at 0.534. We do not guess what P2+attention together would do---that run never produced a checkpoint.
+
+\begin{table}[H]
+\centering
+\caption{Validation results on official RDD2022 (seed~0). D40 AP missing for early baselines. Test only for the selected model.}
+\label{tab:ablation}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Size & mAP50 & mAP50:95 & Params (M) & D40 AP50\\
+\midrule
+YOLOv8n & 640 & 0.516 & 0.265 & 3.00 & --\\
+YOLO11n & 640 & 0.524 & 0.268 & 2.62 & --\\
+YOLO11n + P2 & 640 & 0.503 & 0.258 & 2.67 & 0.395\\
+YOLO11n + attention & 640 & 0.501 & 0.254 & 2.62 & 0.393\\
+YOLO11n & 800 & \textbf{0.534} & \textbf{0.273} & 2.61 & 0.430\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{official_comparison.png}
+\caption{Validation mAP@0.5 for each completed run. Selected: YOLO11n@800.}
+\label{fig:comparison}
+\end{figure}
+
+\subsection{Frozen final evaluation}
+
+After we locked YOLO11n@800 and conf = 0.05 on validation, we ran the internal test split \textbf{once}. Official test mAP@0.5 = \textbf{0.530} (0.5299 in the JSON; val was 0.5342). The gap is small ($-$0.004), but that is not a guarantee the model generalizes to new countries---every modeled country still appears in train, and the imagery is messy.
+
+\begin{table}[H]
+\centering
+\caption{Selected YOLO11n@800, frozen test eval (conf locked at 0.05 on val).}
+\label{tab:final}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Split & mAP50 & mAP50:95 & P & R & F1 & Small AP50\\
+\midrule
+Validation & 0.534 & 0.273 & 0.595 & 0.499 & 0.543 & 0.287\\
+Test & \textbf{0.530} & 0.269 & 0.585 & 0.503 & 0.541 & 0.290\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On test, per-class AP@0.5 is 0.533 (D00), 0.527 (D10), 0.645 (D20), 0.415 (D40). D20 is consistently strong; D40 lags, with test recall 0.397. Missing a pothole hurts more operationally than missing a hairline crack, so we call that out even though average mAP looks okay.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{per_class_ap.png}
+\caption{Per-class AP@0.5 on val vs.\ frozen test for the selected model.}
+\label{fig:perclass}
+\end{figure}
+
+\subsection{Country variation}
+
+All six road-level countries show up in train/val/test under the grouped split. For debugging we also sliced the first 2k test images and computed proxy TP/FP/recall by country (\tabref{tab:country}). China\_MotorBike and Japan look easier on that slice; India and Czech look rougher. These are IoU-0.5 counts at conf 0.05, not full per-country mAP, and the slice never reached Norway or the US.
+
+\begin{table}[H]
+\centering
+\caption{Proxy stats on a 2k-image test head sample (not a country holdout).}
+\label{tab:country}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Country & Images & GT boxes & TP & FP & Proxy R\\
+\midrule
+China\_MotorBike & 198 & 485 & 425 & 412 & 0.876\\
+Czech & 376 & 239 & 160 & 346 & 0.670\\
+India & 1126 & 990 & 586 & 1071 & 0.592\\
+Japan & 300 & 449 & 317 & 542 & 0.706\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The spread is why a real country-held-out eval would be interesting later. For this report the main comparison stays on the single fixed split so we are not mixing ``new geography'' with architecture changes.
+
+\section{Error Analysis and Qualitative Evidence}
+
+With conf fixed at 0.05 we ran matching on 2k-image samples (val and test). Test-side counts: 1,488 TP, 2,371 FP, 370 FN, 305 poor localization, 250 FN tagged as small objects. Val numbers are similar. These audits help explain mistakes; they do not replace full-split mAP.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{error_summary.png}
+\caption{Error-type counts on the 2k frozen-test sample (categories can overlap in logs).}
+\label{fig:errors}
+\end{figure}
+
+Most mistakes line up with the label statistics, not a random bug. Potholes are physically small in the boxes (median area 0.005) and pile up in the small-object FN bucket. At conf 0.05 we keep recall reasonable but pay for it in FP on textured asphalt, lane paint, and shadows---hence the 2k+ false positives in the sample. Scenes also mix crack types, so the model can find ``damage'' but mis-label or mis-box. Going to 800\,px helped D40 on validation (0.430 vs.\ $\sim$0.39 for P2/attention) yet test D40 AP is still only 0.415.
+
+\begin{figure*}[t]
+\centering
+
+\begin{subfigure}[b]{0.48\textwidth}
+\includegraphics[width=\textwidth]{val_gt_example.jpg}
+\caption{Ground truth collage (val).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\includegraphics[width=\textwidth]{val_pred_example.jpg}
+\caption{Predictions on the same pack; one D00 hit, plenty of clutter nearby.}
+\end{subfigure}
+
+\caption{Qualitative snapshots from the selected model (not a full FP/FN gallery).}
+\label{fig:qualitative}
+\end{figure*}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{official_pr_curve.png}
+\caption{Val precision--recall curves. D20 holds up; D40 falls off sooner.}
+\label{fig:pr}
+\end{figure}
+
+We did not stack fixes. P2 and attention lost to the control on val. Only 800\,px earned selection. It clearly did not ``solve'' small objects---tiling, more seeds, or a proper country split would be the next steps if we continued the project.
+
+\section{Computational Reporting}
+
+Selected model: 2.61M params, 6.57 GFLOPs at 800\,px. On a Kaggle T4, our Week~6 frozen eval script timed GPU forward at $9.909 \pm 0.123$\,ms ($\approx$101 img/s) after 10 warmup and 50 timed iterations with CUDA sync. Treat that as the official latency line in this report. A separate timer from the Week~5 training log showed 10.57\,ms for the same experiment name---close, but not the number we quote for the final checkpoint.
+
+Training took about 6.3 hours (22,669\,s), batch 16, 50 epochs, seed 0, AMP; peak GPU memory 3,429\,MB. Stack: Python 3.13.16, PyTorch 2.11.0+cu130, Ultralytics 8.4.234 for training and 8.4.236 for the frozen eval. We did not run CPU or ONNX exports. The script does not clearly include JPEG decode or H2D copy in the timer, so do not read 9.9\,ms as phone-to-box latency.
+
+\subsection{Fairness of comparisons}
+
+Baselines share the same split, 50-epoch cap, and val-only checkpoint rule. P2 and attention differ only in the YAML architecture. The 800\,px row also changes effective batch on the GPU---we document that instead of pretending it is a pure architecture swap. Everything is seed 0, so we talk about trends, not significance.
+
+\begin{table}[H]
+\centering
+\caption{Compute summary for YOLO11n@800 on T4 (latency from frozen Week~6 eval).}
+\label{tab:compute}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lr}
+\toprule
+Quantity & Recorded value\\
+\midrule
+Input / batch / epochs & 800 px / 16 / 50\\
+Parameters & 2,605,612\\
+GFLOPs & 6.5712\\
+Peak GPU memory & 3,429 MB\\
+Training time & 22,669 s (6.30 h)\\
+Frozen-eval latency & $9.909 \pm 0.123$ ms\\
+Week~5 ablation latency & 10.57 ms (informal)\\
+Throughput & 100.922 images/s\\
+Timing protocol & 10 warm-up, 50 timed GPU iters\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Implementation Details for Reimplementation}
+
+Code lives on GitHub~\cite{repository}; raw images and big \texttt{best.pt} files do not. Typical workflow: extract RDD2022 under a \texttt{data-root}, run VOC$\to$YOLO conversion (four classes, empty label files for negatives), build grouped splits + leakage report, point Ultralytics at generated YAML lists, train, then run the official eval script.
+
+Runs dump \texttt{args.yaml}, metrics JSON, and split hashes so we can tell official results apart from an old synthetic test fixture in the repo. For the final numbers we: audited data $\to$ trained baselines/ablations $\to$ picked YOLO11n@800 on val $\to$ locked conf $\to$ one test eval $\to$ error/latency tables.
+
+\begin{table}[H]
+\centering
+\caption{Labeled images per country (before dropping China\_Drone).}
+\label{tab:countrydata}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Country & Labeled train & Official unlabeled test & Modeling use\\
+\midrule
+China\_Drone & 2,401 & 0 & Excluded\\
+China\_MotorBike & 1,977 & 500 & Included\\
+Czech & 2,829 & 709 & Included\\
+India & 7,706 & 1,959 & Included\\
+Japan & 10,506 & 2,627 & Included\\
+Norway & 8,161 & 2,040 & Included\\
+United\_States & 4,805 & 1,200 & Included\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Split fingerprint \texttt{a9bad058971ade44} and per-split hashes are in the Week~6 evaluation JSON. Re-runs should write under \texttt{results/official\_rdd2022/} instead of clobbering older folders.
+
+\section{Reliability, Limitations, and Responsible Use}
+
+We only finished \textbf{seed 0}. Seeds 1--2 and bootstrap CIs were on the todo list but did not land before submission, so we cannot say how stable the 0.534 vs.\ 0.503 ranking is. Training stopped at 50 epochs (not the 100 we originally sketched) because of Kaggle time limits. Combined P2+attention never trained to completion.
+
+The split blocks obvious leakage but is \textbf{not} country-held-out OOD---countries appear in every partition. The 2k-country table is a quick sanity check, not proof the model travels. Labels are competition-grade, not perfect.
+
+This is a class project prototype. It is not deployment-ready, not safety-certified, and should not auto-send work orders. Missed potholes matter; so do bogus alerts. A real rollout would need human review, probably a different conf, and legal clearance on the imagery.
+
+\section{Reproducibility and Contributions}
+
+Repo: \url{https://github.com/ameyakhond29/road-damage-detection}~\cite{repository}. You bring your own RDD2022 download and GPU time; we provide scripts, configs, and the frozen eval tables.
+
+\textbf{Ameya} --- data audit, VOC$\to$YOLO, grouped split, duplicate/pHash handling, dataset docs. \textbf{Prathmesh} --- shared training helpers, YOLOv8n and YOLO11n@640 baselines. \textbf{Tejas} --- P2/attention/800 YAMLs, Week~5 ablation runs (combined cancelled), selection write-up, Week~6 Kaggle frozen test, demo UI and slide figures. \textbf{Vrishin} --- eval scripts, confidence sweep that locked 0.05, error-analysis tooling, packaging results. Tejas ran the final Kaggle eval job using that pipeline; country/error CSVs come from the same Week~6 script.
+
+We used Cursor (and similar tools) to help with README/\LaTeX wording, repo layout, and boilerplate in scripts. Every number in the tables was copied from our saved JSON/CSV logs and eye-checked by the team---nothing was made up by the model.
+
+\section{Conclusion}
+
+We set up official RDD2022 with a grouped split, trained small YOLO baselines, and tried three single changes. Only 800\,px input beat YOLO11n@640 on validation; P2 and attention did not. After locking conf on val, test mAP@0.5 came in at 0.530 with about 2.61M parameters and $\sim$9.9\,ms T4 GPU time in the frozen benchmark. D40 potholes and cluttered pavement FP are still the sore spots. That is a modest win for resolution under our budget, not a claim that the model is ready to ship or works everywhere.
+
+\balance
+
+\begin{thebibliography}{00}
+
+\bibitem{arya2024}
+D. Arya, H. Maeda, Y. Sekimoto, H. Omata, S. K. Ghosh, D. Toshniwal, et al., ``RDD2022: A multi-national image dataset for automatic road damage detection,'' \emph{Geoscience Data Journal}, vol. 11, pp. 846--862, 2024, doi: 10.1002/gdj3.260.
+
+\bibitem{crddc}
+D. Arya, H. Maeda, S. K. Ghosh, D. Toshniwal, and Y. Sekimoto, ``RDD2022: The multi-national Road Damage Dataset released through CRDDC'2022,'' Figshare, 2022, doi: 10.6084/m9.figshare.21431547.v1.
+
+\bibitem{lin2017}
+T.-Y. Lin, P. Doll\'ar, R. Girshick, K. He, B. Hariharan, and S. Belongie, ``Feature pyramid networks for object detection,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit.}, 2017, pp. 2117--2125.
+
+\bibitem{woo2018}
+S. Woo, J. Park, J.-Y. Lee, and I. S. Kweon, ``CBAM: Convolutional block attention module,'' in \emph{Proc. Eur. Conf. Comput. Vis.}, 2018, pp. 3--19, doi: 10.1007/978-3-030-01234-2\_1.
+
+\bibitem{ultralytics}
+Ultralytics, ``YOLO11 models, benchmarks and usage examples,'' Ultralytics Documentation, 2024--2026. [Online]. Available: \url{https://docs.ultralytics.com/models/yolo11}
+
+\bibitem{repository}
+Ameya Khond et al., ``Road damage detection using lightweight object detectors,'' GitHub repository, 2026. [Online]. Available: \url{https://github.com/ameyakhond29/road-damage-detection}
+
+\end{thebibliography}
+
+\end{document}
